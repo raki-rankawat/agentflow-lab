@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Keep Netlify's floating promotion clear of the trace inspector. */
+body > iframe#nl-badge-frame {
+  display: none !important;
+}
+
 body {
   font-family: "Segoe UI", system-ui, sans-serif;
   color: #f4f6ff;
