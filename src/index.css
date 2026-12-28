@@ -16,3 +16,15 @@ body {
     radial-gradient(#30364a 0.8px, transparent 1px) center top / 18px 18px,
     #111622;
 }
+
+button {
+  cursor: pointer;
+  border: 1px solid #ffffff25;
+  border-radius: .5rem;
+  padding: .6rem 1rem;
+  font-size: .875rem;
+  font-weight: 500;
+}
+button:hover { border-color: #9da7ff; }
+button:disabled { opacity: .5; cursor: default; }
+select { max-width: 100%; }

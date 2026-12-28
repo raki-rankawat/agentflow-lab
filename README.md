@@ -1,18 +1,22 @@
 ﻿# AgentFlow Lab
 
-Phase 1 provides the empty workspace for an agent communication debugger. Trace import and analysis are pending. No provider, API key or backend is needed.
+Phase 2 supports local v1 JSON import up to 10 MiB, root selection and paginated event inspection. No provider, API key or backend is needed.
 
 ## Run locally
 
 From the project directory in PowerShell, run `npm.cmd ci` on a fresh checkout, then `npm.cmd run dev`. Open the local URL printed by Vite. Stop with Ctrl+C.
 
 - `npm.cmd run lint` checks source with ESLint.
-- `npm.cmd test` runs the Vitest shell test once.
+- `npm.cmd test` runs the Vitest suite once.
 - `npm.cmd run build` checks strict TypeScript and creates dist/.
 
 ## Smoke check
 
 At desktop width and 375 px wide, verify Overview shows No data and No trace loaded with no metrics or horizontal scrolling. Tab to Trace requirements and press Enter twice to expand and collapse the format guidance.
+
+Choose Try synthetic demo. Confirm 12 session events, 9 events for trip and one model call. Select retry and check incomplete status and N/A duration. Include the entire session to see compile records. Replace with malformed JSON and check that the current selection stays intact. Reset to clear the session.
+
+For private verification select local-data/agent-trace.json via Import JSON. Confirm 404 session events, root s3 error at 424006.5 ms, four model calls and one remote call. Page through events and expand the s12 end record to check its ok status. Avoid sharing raw previews. Masking by field name cannot remove secrets embedded in arbitrary text.
 
 Keep private exports in local-data/ only. Never put them in src/ or public/. Git ignores local-data/ and Vite denies direct access. Recheck the default deny list on Vite upgrades.
 

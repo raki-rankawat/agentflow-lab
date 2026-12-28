@@ -1,3 +1,8 @@
+import { useRef, useState } from 'react'
+import { readTrace, type Trace } from './domain/trace/parse'
+import { normalize, type Session } from './domain/trace/normalize'
+import { sample } from './fixtures/sample'
+import Inspector from './features/traces/Inspector'
 import { FileJson, GitFork, LayoutDashboard, LockKeyhole, Workflow } from 'lucide-react'
 
 function TraceIllustration() {
@@ -20,6 +25,32 @@ function TraceIllustration() {
 }
 
 export default function App() {
+  const request = useRef(0)
+  const picker = useRef<HTMLInputElement>(null)
+  const [loaded, setLoaded] = useState<{ session: Session, source: string, name: string, key: number }>()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  function load(trace?: Trace, file?: File) {
+    setLoaded(trace ? { session: normalize(trace), source: file ? 'Recorded import' : 'Synthetic demo',
+      name: file?.name ?? 'Museum visit', key: ++request.current } : undefined)
+    if (!trace) request.current++
+    setBusy(false)
+    setError('')
+  }
+
+  async function importFile(file: File) {
+    const key = ++request.current
+    setBusy(true)
+    setError('')
+    const result = await readTrace(file)
+    if (key !== request.current) return
+    if (result.ok) load(result.trace, file)
+    else {
+      setBusy(false)
+      setError((result.index === undefined ? '' : 'events[' + result.index + ']: ') + result.issue)
+    }
+  }
   return (
     <>
       <header className="border-b border-white/10 bg-[#10141e]">
@@ -31,7 +62,7 @@ export default function App() {
             AgentFlow Lab
           </div>
           <span className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-slate-300">
-            <span className="size-2 rounded-full bg-slate-400" />No data
+            <span className="size-2 rounded-full bg-slate-400" />{loaded?.source ?? "No data"}
           </span>
         </div>
         <nav className="frame flex" aria-label="Workspace">
@@ -43,15 +74,27 @@ export default function App() {
       <main id="overview" className="frame py-9 sm:py-14">
         <h1 className="text-3xl font-semibold tracking-tight">Run overview</h1>
         <p className="mt-2 text-slate-400">Inspect agent communication and trace run failures.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <input hidden ref={picker} type="file" accept=".json,application/json" onChange={e => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) void importFile(file)
+          }} />
+          <button className="bg-indigo-600" onClick={() => picker.current?.click()}>{busy ? 'Reading?' : loaded ? 'Replace JSON' : 'Import JSON'}</button>
+          <button onClick={() => load(sample)}>Try synthetic demo</button>
+          {(loaded || busy || error) && <button onClick={() => load()}>Reset</button>}
+        </div>
+        {error && <p role="alert" className="mt-4 text-red-300">{error}</p>}
+        {loaded ? <Inspector key={loaded.key} session={loaded.session} name={loaded.name} /> :
         <section className="canvas mt-7 overflow-hidden rounded-2xl border border-white/10 text-center">
           <div className="px-5 py-14 sm:py-20">
             <TraceIllustration />
             <h2 className="text-2xl font-semibold tracking-tight">No trace loaded</h2>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-400">
-              JSON import is coming in Phase 2. This workspace will accept v1 runtime traces up to 10 MiB.
+              Choose a v1 runtime JSON export up to 10 MiB. Your trace stays in memory on this device.
             </p>
             <details className="mx-auto mt-6 max-w-md text-sm">
-              <summary className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 font-medium hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-4">
+              <summary className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-slate-800 px-4 py-2.5 font-medium hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-4">
                 <GitFork aria-hidden="true" size={17} /> Trace requirements
               </summary>
               <p className="mt-4 leading-6 text-slate-300">
@@ -62,7 +105,7 @@ export default function App() {
           <footer className="flex items-center justify-center gap-2 border-t border-white/10 bg-[#10141e] p-4 text-sm text-slate-400">
             <LockKeyhole aria-hidden="true" size={15} /> Local workspace · No uploads
           </footer>
-        </section>
+        </section>}
       </main>
     </>
   )

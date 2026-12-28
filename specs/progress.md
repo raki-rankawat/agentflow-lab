@@ -5,7 +5,7 @@ As of 28 December 2026: specifications prepared, app implementation not started 
 | Phase | Status | Notes |
 |---|---|---|
 | P1 Project setup | Implemented | Browser check and owner review pending |
-| P2 Import/parser | Pending | User has actual agent-trace.json; keep local-only |
+| P2 Import/parser | Implemented | Private baseline verified, interactive checks pending |
 | P3 Dashboard/graph | Pending | |
 | P4 Assertions | Pending | |
 | P5 Regression | Pending | |
@@ -31,3 +31,12 @@ Existing evidence from prior separate runtime experiment: Harbor Tours and Guest
 - npm run dev served / with HTTP 200. A temporary synthetic local-data/phase1-probe.txt returned HTTP 403 and was removed. Git ignored the probe, agent-trace.json and .env. Git warned that the global ignore file was inaccessible in the sandbox.
 - Browser automation had no connected browser. Desktop and 375 px layout and keyboard disclosure checks remain pending per README. No private trace or provider used.
 - Awaiting owner review and initial checkpoint. Finish browser checks before approving P2.1. No Phase 2 work started.
+
+## 28 December 2026 - P2.1, P2.2, P2.3
+
+- P1 checkpoint fa468ea. Added src/domain/trace/{parse,normalize,trace.test}.ts, src/features/traces/{Inspector,Inspector.test}.tsx and src/fixtures/sample.ts. Updated src/App.tsx, src/App.test.tsx, src/index.css, README.md and this log.
+- Local file validation, 10 MiB guard, replacement and reset, diagnostics, scoped runs, timing, stream handling, synthetic demo and paginated event views implemented. No new dependencies.
+- npm run lint exited 0. npm test exited 0 (22 passed across 3 files). npm run build exited 0. Local dev server returned HTTP 200.
+- Separate local Vitest probe (removed afterward) confirmed 404 events, zero normalization warnings, root s3 error with end.durationMs 424006.5, 4 distinct model spans including 1 error, exactly one remote_call (s12 Guesthouse success), no Pizza call. Original remains ignored and unchanged.
+- No browser connected. Static React rendering tested. Interactive replacement, reset, keyboard, small-screen layout and pagination checks are documented in README.
+- Pending owner review and checkpoint. Next action is browser verification before P3 approval.
