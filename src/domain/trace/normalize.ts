@@ -107,7 +107,16 @@ export function selectRun(session: Session, id: string) {
   const spans = [...session.spans.values()].filter(s => session.owner.get(s.id) === id)
   const events = session.events.filter(e =>
     session.owner.get(e.phase === 'note' ? e.parent ?? '' : e.id) === id)
-  return { root, ...describe(root), spans, events,
+  // Unassigned operations may belong to this run. Compile context is separate.
+  const unassigned = [...session.spans.values()].some(s =>
+    !session.owner.get(s.id) && s.kind !== 'compile')
+  const closed = !unassigned && spans.every(s => {
+    const { outcome } = describe(s)
+    return s.start && s.end && s.records[0] === s.start && s.records.at(-1) === s.end &&
+      (outcome === 'success' || outcome === 'error') &&
+      root.start && root.end && s.start.seq >= root.start.seq && s.end.seq <= root.end.seq
+  })
+  return { root, closed, ...describe(root), spans, events,
     models: spans.filter(s => s.kind === 'model_call'),
     calls: spans.filter(s => s.kind === 'remote_call') }
 }

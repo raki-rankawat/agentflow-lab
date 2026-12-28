@@ -85,7 +85,7 @@ export default function App() {
           {(loaded || busy || error) && <button onClick={() => load()}>Reset</button>}
         </div>
         {error && <p role="alert" className="mt-4 text-red-300">{error}</p>}
-        {loaded ? <Inspector key={loaded.key} session={loaded.session} name={loaded.name} /> :
+        {loaded ? <Inspector demo={loaded.source === "Synthetic demo"} key={loaded.key} session={loaded.session} name={loaded.name} /> :
         <section className="canvas mt-7 overflow-hidden rounded-2xl border border-white/10 text-center">
           <div className="px-5 py-14 sm:py-20">
             <TraceIllustration />

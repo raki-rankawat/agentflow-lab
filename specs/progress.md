@@ -7,7 +7,7 @@ As of 28 December 2026: specifications prepared, app implementation not started 
 | P1 Project setup | Implemented | Browser check and owner review pending |
 | P2 Import/parser | Implemented | Private baseline verified, interactive checks pending |
 | P3 Dashboard/graph | Implemented | Browser and owner review pending |
-| P4 Assertions | Pending | |
+| P4 Assertions | Implemented | Interactive and owner review pending |
 | P5 Regression | Pending | |
 | P6 Runtime/agentification | Pending | Official upstream revision/API/provider not yet verified |
 | P7 Submission | Pending | Public URL, conformance, demo video not yet delivered |
@@ -48,3 +48,11 @@ Existing evidence from prior separate runtime experiment: Harbor Tours and Guest
 - npm run lint exit 0. npm test exit 0 (26 tests across 4 files). npm run build exit 0 with a bundler warning about the use no memo directive in react-compiler-runtime. Local dev server HTTP 200.
 - Private local probe passed and was removed. Two networks, only s12 Harbor Tours to Guesthouse successful (~196220.3 ms), no Pizza edge. Two tools, three successful models and one failed model. Deadline message refers to 300 seconds, error events #401 (s379), #402 (s4), #403 (s3). Root elapsed 424006.5 ms. Verified static rendering of dashboard and s12, s379 and s3 evidence. Original file remains ignored.
 - No connected browser. Interactive graph, dialog, keyboard and small-screen checks in README pending. Owner review and checkpoint pending before P4.
+
+## 28 December 2026 - P4.1, P4.2
+
+- P3 checkpoint 1add5c3. Added src/domain/assertions/{suite,evaluate,evaluate.test}.ts and src/features/testing/{Assertions,Assertions.test}.tsx. Updated App.tsx, index.css, trace normalization, Dashboard, Inspector, README.md and this log.
+- Six typed rules, editable v1 presets, validation, explicit evaluation, per-run evidence and result invalidation. No guessed prohibited action names. Unassigned operations conservatively prevent absence and count passes. Optional literal response matching omitted.
+- npm run lint exit 0. npm test exit 0 (34 passed, 6 files). npm run build exit 0 with the existing react-compiler-runtime use no memo warning.
+- Temporary private baseline probe passed and was removed. Guesthouse s12 pass, root s3 error fails expected success, 424006.5 ms fails 300000 ms limit, four model spans s7/s17/s22/s379 pass inclusive maximum 4. Synthetic tests include incomplete runs, tool listings versus executions, missing identities, invalid definitions and static UI rendering.
+- No browser connected. Interactive editor and reset checks in README pending. Awaiting owner review and checkpoint before P5.

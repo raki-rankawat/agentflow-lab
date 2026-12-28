@@ -1,9 +1,10 @@
-﻿import { useMemo, useState } from 'react'
+import Assertions from '../testing/Assertions'
+import { useMemo, useState } from 'react'
 import { selectRun, type Session } from '../../domain/trace/normalize'
 import { RawEvents } from './RawEvents'
 import Dashboard from './Dashboard'
 
-export default function Inspector({ session, name }: { session: Session, name: string }) {
+export default function Inspector({ session, name, demo = false }: { session: Session, name: string, demo?: boolean }) {
   const [id, setId] = useState(session.roots[0]?.id ?? '')
   const [all, setAll] = useState(false)
   const run = useMemo(() => selectRun(session, id), [session, id])
@@ -23,6 +24,7 @@ export default function Inspector({ session, name }: { session: Session, name: s
       <p className="mt-4">Outcome: {run.outcome} · Duration: {run.duration ? run.duration.ms + ' ms (' + run.duration.source + ')' : 'N/A'}</p>
       <p>{run.events.length} run events · {run.spans.length} spans · {run.models.length} model calls · {run.calls.length} remote calls</p>
       <Dashboard key={id} run={run}/>
+      <Assertions run={run} demo={demo}/>
       <label className="block"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Include entire session</label>
     </> : <p>No root run found. Showing session events.</p>}
     <h3 id="raw" className="text-lg font-semibold">Raw events</h3>
