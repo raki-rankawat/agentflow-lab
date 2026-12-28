@@ -1,69 +1,171 @@
 # AgentFlow Lab
 
-Import, inspect, test and compare v1 recordings up to 10 MiB locally without a provider or backend. The optional AI Assistant uses a visitor-configured provider and reads only the bundled synthetic summary. See [RUNTIME.md](RUNTIME.md) for permissions, scripted verification, licenses and remaining live checks.
+**Debug, test and understand AI agent communication.**
 
-## Run locally
+[Open the live demo](https://agentflow-lab.netlify.app/) · [Try the walkthrough](#how-to-use) · [Check conformance status](#cognizant-integration-and-conformance)
 
-From the project directory in PowerShell, run `npm.cmd ci` on a fresh checkout, then `npm.cmd run dev`. Open the local URL printed by Vite. Stop with Ctrl+C.
+AgentFlow Lab is a browser-based trace inspector and testing workspace built for the **Cognizant Open Agentic Web Hackathon**. Follow a request across agents, check whether it met its requirements and compare the outcome with a second run. The bundled demo works without an API key.
 
-- `npm.cmd run lint` checks source with ESLint.
-- `npm.cmd test` runs the Vitest suite once.
-- `npm.cmd run build` checks strict TypeScript and creates dist/.
+## Problem statement
 
-## Smoke check
+A city guide asks a museum agent for opening hours. The museum answers successfully, yet the guide misses its deadline. A final error message tells you little about where the time went. A successful response from the museum tells you even less about whether the overall task succeeded.
 
-At desktop width and 375 px wide, verify Overview shows No data and No trace loaded with no metrics or horizontal scrolling. Tab to Trace requirements and press Enter twice to expand and collapse the format guidance.
+Independent agents produce nested calls, partial results and separate completion events. Debugging requires connecting those records. Testing a change adds another challenge. A faster run might have skipped or failed a required step.
 
-Choose Try synthetic demo. Confirm 14 session events, 11 events for trip and one model call. Select retry and check incomplete status and N/A duration. Include the entire session to see compile records. Replace with malformed JSON and check that the current selection stays intact. Reset to clear the session.
+## Our solution
 
-For private verification select local-data/agent-trace.json via Import JSON. Confirm 404 session events, root s3 error at 424006.5 ms, four model calls and one remote call. Page through events and expand the s12 end record to check its ok status. Avoid sharing raw previews. Masking by field name cannot remove secrets embedded in arbitrary text.
+AgentFlow Lab reconstructs runs from recorded events and connects each summary to the underlying spans and event sequence. Inspect the call path, turn expectations into repeatable assertions, then apply the same checks to a baseline and a candidate. The comparison shows which behaviors improved and which regressed.
 
-Keep private exports in local-data/ only. Never put them in src/ or public/. Git ignores local-data/ and Vite denies direct access. Recheck the default deny list on Vite upgrades.
+## Key features
 
-## Tested versions
+| Workspace | What you can do |
+| --- | --- |
+| Overview | Import and validate a version 1 JSON trace up to 10 MiB. Select a run to inspect its outcome, elapsed time, call counts and errors. |
+| Trace & Graph | Explore recorded agent calls in an interactive graph. Filter the nested span timeline and inspect individual events, partial results and errors. |
+| Assertions | Check run and peer success, required or forbidden tools, elapsed time and model call limits. Review passing, failing and inconclusive results. |
+| Regression Testing | Compare two runs, inspect changes in metrics and assertion outcomes, and export a summary as JSON. |
+| AI Assistant | Ask a visitor-configured model to explain the bundled synthetic run through a single read-only tool. |
 
-Windows, Node 26.15.1, npm 11.21.3, Git 2.56.1.windows.2. React and React DOM 19.3.1, TypeScript 6.0.3, Vite 8.4.6, React plugin 6.4.0, Tailwind and its Vite plugin 4.3.5, Lucide React 1.96.0, React Flow 13.1.0, Recharts 3.11.3, Vitest 5.1.2 and ESLint 10.17.0. See package-lock.json for exact dependency versions. Review third-party notices before publishing.
+Trace import, analysis, assertions and comparison run locally in the browser.
 
-## Phase 3 review
+## Application Screenshots
 
-Open the synthetic demo and follow Trace & Graph. Select the city guide → museum edge, inspect the request and agent result, and use Close to dismiss the evidence panel. Use Tab to reach the equivalent network and call buttons. Search the timeline for answer and check the partial stream. On retry, verify the empty chart and graph messages.
+These views follow the bundled synthetic museum visit from the first error to a comparison with an alternative run. Select any screenshot to inspect it at full size.
 
-With the original local trace, confirm the sole Guesthouse call s12 succeeded and inspect its execution method. Open s379 and s3 from Error evidence. Select end in the event phase filter and check #401 and #403. Compare the reported deadline with elapsed time. Repeat at 375 px and verify readable labels and visible keyboard focus. For more than 60 networks the graph uses a text list.
+### Run overview
 
-## Phase 4 review
+The museum call succeeded, but the trip exceeded its deadline after 80.1 ms. The dashboard traces the error through the model, agent and parent run.
 
-Choose Try synthetic demo, open Assertions and press Run test. The trip preset should show three passes and one failure. Change the model limit to 0 and verify results clear before rerunning. Switch to retry and rerun for inconclusive results. Add a forbidden tool and check that a blank name blocks evaluation. Remove it or reset the suite.
+![Overview with run metrics and three linked error events](docs/screenshots/overview.png)
 
-Imported traces start with the Guesthouse example. Edit the target to fit other recordings. Tool and network identifiers match exactly. A missing tool only passes a prohibition when the capture supports an absence claim. Unassigned operations conservatively block such claims. Results refer only to the selected recording. No inference or external calls are involved.
+### Agent communication
 
-## Phase 5 review
+The graph shows one recorded call from the city guide to the museum. The peer responded successfully in 28 ms.
 
-Choose Try synthetic demo, keep trip selected, open Regression Testing and choose Use synthetic candidate. Museum fallback handles an unsuccessful lookup. The peer success rule regresses and the root success rule improves. Duration changes by −50.1 ms. Edit a rule in Assertions and check both columns update together.
+![Directed communication graph from city_guide to museum](docs/screenshots/agent-graph.png)
 
-Choose Another root from this trace to compare against retry. Expect missing task and incomplete evidence warnings, N/A deltas and lost evidence. For recorded data import a baseline through Import JSON, select its root, then use Import candidate and select the second root. A rejected candidate must preserve the previous selection.
+### Span timeline
 
-Export summary JSON downloads aggregate metrics, transition types, statuses and aliased evidence with event numbers. Match rule numbers to the current editor order. Review before sharing. Clear candidate releases the second recording and Reset clears both. No agent runs are triggered.
+Selecting the failed model call reveals its partial response and the source events behind the 49 ms span.
 
-## Architecture and limits
+![Nested run timeline and evidence for the failed answer span](docs/screenshots/span-timeline.png)
 
-React and strict TypeScript render the local inspector. src/domain/trace validates version 1 JSON and groups operations by span ID. src/domain/assertions evaluates typed rules on a selected root. src/domain/comparison applies one suite to both recordings. React Flow draws observed calls. The official runtime has its own data source and an explicit snapshot handoff to the importer. Missing evidence can make checks inconclusive. An offline replay does not execute agents.
+### Assertion results
 
-## Netlify release preparation
+Three checks pass. The run status check fails, with links to the events that explain the outcome.
 
-Run `npm.cmd run release:check` in the Git checkout with Node 26. It builds dist/, checks the static file inventory against tracked public files, validates the demo and checks license notices and header definitions. These checks cannot identify every possible secret in arbitrary text. Review the build before publication.
+![Assertion table comparing expected and recorded behavior for four rules](docs/screenshots/assertions.png)
 
-netlify.toml selects the build command and dist/ output. public/_headers scopes discovery CORS and restricts the sandbox worker. Publish only dist/ after approval. Verify the actual HTTPS headers and discovery files on the deployed host, including .well-known paths. Run the separate runtime checks in [RUNTIME.md](RUNTIME.md). Local file checks alone cannot establish browser conformance. See [SUBMISSION.md](SUBMISSION.md) for judge instructions, draft description and recording script.
+### Regression comparison
 
-## Licensing
+The fallback finishes 50.1 ms faster and restores run success, but the museum call now fails. The comparison flags both changes.
 
-Original Lab code is under [MIT](LICENSE). Vendored runtime and upstream template material retain their Apache-2.0 terms and notices as described in RUNTIME.md. Production builds include LICENSE.txt, third-party.md, agentic-web-LICENSE.txt and runtime/LICENSE.txt. Private recordings are excluded.
+![Baseline and candidate metrics with a peer call regression and run status improvement](docs/screenshots/regression.png)
 
-## UI-01 local review
+## Architecture
 
-Start with npm.cmd run dev and open the printed local URL. Section hashes are #overview, #trace, #assertions, #compare and #assistant. A reload clears the in-memory workspace. Navigation keeps the selected root, suite, candidate, filters and evidence in memory. Selecting a different root clears stale assertion results. Reset clears the inspector independently of the assistant.
+The dashboard uses the same analysis pipeline for files, examples and explicitly imported runtime snapshots. The assistant has a separate path to a fixed synthetic summary.
 
-1. At 1440 × 900 and 1024 × 768, verify the 248 px sidebar stays visible while scrolling, all five labels fit and the toolbar wraps without clipping. Check each empty section. Confirm the document title and current link follow navigation, Back and Forward. Try #communication, #timeline, #raw, #baseline and an unknown hash.
-2. At 390 × 844, open navigation with Enter, tab through the drawer, press Escape and check that focus returns to the menu button. Reopen and select a section by touch. Verify only the graph and wide tables need horizontal scrolling. Check keyboard focus, readable rows and all toolbar actions.
-3. Load the synthetic demo. Choose trip, edit an assertion label and run tests. Expect three passes, one failure and zero inconclusive. Choose the 30 ms synthetic candidate under Regression Testing. Expand Evidence in the candidate column and select lookup. Confirm the candidate panel identifies visit. Select the baseline peer reference to open Trace & Graph. Search for answer and inspect its partial stream.
-4. Go through Overview, Assertions, Regression Testing and Trace & Graph again. Check the same root, edited label, results, regression, improvement, filter and selected evidence. Reject malformed JSON and check that state remains. Replace the trace, then reset and check that old evidence is gone.
-5. Visit AI Assistant twice without starting it. Verify Assistant off, a single consent control and no provider calls. Leave it off during offline review.
+```mermaid
+flowchart TD
+    Files["JSON trace files"] --> Parser["Trace parser and validator"]
+    Demo["Bundled synthetic traces"] --> Parser
+    Runtime["Cognizant browser runtime"] -->|User imports snapshot| Parser
+    Parser --> Runs["Normalized runs and spans"]
+    Runs --> Analytics["Analytics engine"]
+    Runs --> Tests["Assertion testing engine"]
+    Runs -->|Baseline and candidate| Compare["Regression engine"]
+    Tests -->|Same suite on both runs| Compare
+    Analytics --> UI["React dashboard"]
+    Tests --> UI
+    Compare --> UI
+    UI -->|Explicit consent| Chat["AI Assistant"]
+    Chat <--> Runtime
+    Runtime <-->|Chat and tool results| Provider["Visitor-configured model provider"]
+    Runtime --> Tool["Read-only summary tool"]
+    Demo -->|Generated at development time| Summary["Bundled museum run summary"]
+    Summary --> Tool
+    Tool -->|Synthetic evidence only| Runtime
+```
+
+The [trace analysis code](src/domain/trace) reconstructs spans from events. The [assertion engine](src/domain/assertions) evaluates rules against a selected run, and the [comparison engine](src/domain/comparison) evaluates differences across runs. The graph draws communication edges from recorded remote calls. A configured peer alone does not establish that a call occurred.
+
+## Technology stack
+
+- **Interface** — React, strict TypeScript, Tailwind CSS, React Flow and Lucide.
+- **Assistant** — Cognizant Open Agentic Web browser runtime and a JavaScript site action.
+- **Development and testing** — Node.js, npm, Vite, ESLint, Vitest and the Node.js test runner.
+- **Hosting** — Netlify static hosting.
+
+## Getting started
+
+Use Git, Node.js 24.x or 26.x and npm. The dashboard needs no backend, database or model provider.
+
+```sh
+git clone https://github.com/raki-rankawat/agentflow-lab.git
+cd agentflow-lab
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Stop the development server with Ctrl+C. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`.
+
+### Checks and production build
+
+```sh
+npm run lint
+npm test
+npm run runtime:test
+npm run build
+```
+
+The build type-checks the project and writes static assets to `dist/`. For a production build with additional release checks, run `npm run release:check` from the Git checkout. The local runtime tests are separate from the official site checker.
+
+## How to use
+
+1. In **Overview**, select **Try synthetic demo**. The `trip` run ended with a deadline error after **80.1 ms**.
+2. Open **Trace & Graph** and follow the call to the museum. Compare event **#6**, where the peer succeeded, with **#12**, where the parent run failed.
+3. In **Assertions**, select **Run test** with the default rules. Three checks pass and the run success check fails. The peer fulfilled its part of the task.
+4. In **Regression Testing**, select **Use synthetic candidate**. The *Museum fallback* run finishes successfully in **30 ms**, but its museum call fails. Review the two changed checks before deciding whether the faster run is an improvement.
+5. Select **Export summary JSON** to save the comparison. To try your own recording, choose **Import JSON** and select a [version 1 trace](specs/trace-schema.md).
+
+**Optional AI explanation** — Open **AI Assistant**, review the connection notice and select **Allow connections and start assistant**. Configure your provider in the model settings. Ask “Why did the synthetic trip fail even though the museum answered?” This step can use provider credit. The tool always reads the bundled example, regardless of the run selected in Overview.
+
+## Cognizant integration and conformance
+
+The site publishes an [agent manifest](https://agentflow-lab.netlify.app/agent-manifest.json) and [network configuration](https://agentflow-lab.netlify.app/agentflow_lab.network.json). The official browser runtime hosts the `trace_guide` assistant on the `agentflow_lab` network. Its [site action](public/site-actions.js) exposes the read-only `get_demo_trace_summary` tool. There are no partner agents configured for this assistant.
+
+| Verification | Result | Scope |
+| --- | --- | --- |
+| Stage 1 scripted conformance | Passed | The official checker exercised the page and confirmed that the assistant returned the synthetic tool result. Scripted mode skips real inference. |
+| Manual Otari interaction | Successful | The author confirmed a real model interaction through Otari. |
+| Automated P2 real-model verification | Incomplete | Insufficient provider credit prevented completion. The manual interaction does not establish a P2 pass. |
+
+To repeat the scripted check with the official repository checked out beside AgentFlow Lab, run this from the Lab root with Chrome available.
+
+```sh
+node ../agentic-web/conformance/check_site.mjs https://agentflow-lab.netlify.app/ --scripted-only
+```
+
+See [runtime integration notes](RUNTIME.md) for the upstream revision, setup and permissions.
+
+## Privacy and security
+
+- **Imported traces stay local.** The dashboard processes recordings in browser memory. It treats logged content as untrusted text. Field masking can miss secrets in free-form text, so review anything you share.
+- **Connections require consent.** Visitors supply their own provider credentials through runtime settings. The provider can receive chat messages, conversation context and synthetic tool results. Never paste private traces or secrets into chat. Remove saved credentials after using a shared device.
+- **The tool has limited access.** It reads only the [bundled synthetic summary](public/demo-summary.js). It cannot inspect uploaded files, change dashboard state or export data.
+- **Runtime snapshots can contain messages.** Importing one into Overview is an explicit action. Resetting the inspector does not clear the assistant session.
+
+## Limitations and future improvements
+
+**Current limits** — Analysis covers recorded version 1 traces up to 10 MiB. It does not continuously monitor agents or rerun their requests. Missing evidence can leave checks inconclusive. Passing assertions establish only the behaviors tested and cannot prove that a model answer is factually correct.
+
+**Possible future work** — Save reusable assertion suites, compare trends across multiple runs and support additional trace formats. These capabilities are outside the current release.
+
+## Author and acknowledgements
+
+**Rakesh Rankawat** created AgentFlow Lab for the Cognizant Open Agentic Web Hackathon.
+
+Thanks to **Cognizant AI Labs** for the [official agentic-web repository](https://github.com/cognizant-ai-labs/agentic-web), browser runtime and conformance checker.
+
+Original Lab code is available under the [MIT License](LICENSE). The bundled upstream components retain their [Apache 2.0 license](public/agentic-web-LICENSE.txt).
