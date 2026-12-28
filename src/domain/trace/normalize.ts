@@ -1,6 +1,6 @@
-﻿import { time, type Event, type Trace } from './parse'
+import { time, type Event, type Trace } from './parse'
 
-type Span = {
+export type Span = {
   id: string
   kind: string
   parent: string | null
@@ -19,7 +19,7 @@ export function describe(span: Span) {
     time(end?.durationMs) ? { ms: end.durationMs, source: 'end.durationMs' } :
     time(start?.t) && time(end?.t) && end.t >= start.t
       ? { ms: end.t - start.t, source: 'end.t − start.t' } : undefined
-  return { outcome, duration }
+  return { outcome, duration } as const
 }
 
 export function stream(span: Span) {

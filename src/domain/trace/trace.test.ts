@@ -1,4 +1,4 @@
-﻿import { expect, test } from 'vitest'
+import { expect, test } from 'vitest'
 import { sample } from '../../fixtures/sample'
 import { normalize, describe, selectRun, stream } from './normalize'
 import { parseTrace, readTrace, type Event } from './parse'
@@ -26,15 +26,15 @@ test('file content and byte limit take precedence over extension', async () => {
 test('sorts a copy, isolates roots and counts operations once', () => {
   const events = [...sample.events].reverse()
   const data = session(...events)
-  expect(events[0].seq).toBe(11)
+  expect(events[0].seq).toBe(13)
   const run = selectRun(data,'trip')!
-  expect(run.events.map(e => e.seq)).toEqual([2,3,4,5,6,7,8,9,10])
+  expect(run.events.map(e => e.seq)).toEqual([2,3,4,5,6,7,8,9,10,11,12])
   expect(run.outcome).toBe('error')
   expect(run.duration?.ms).toBe(80.1)
   expect(run.models).toHaveLength(1)
   expect(stream(run.models[0])).toEqual({ text:'Open on', partial:true })
   expect(run.calls).toHaveLength(1)
-  expect(run.calls[0].notes[0].seq).toBe(4)
+  expect(run.calls[0].notes[0].seq).toBe(5)
   expect(describe(run.calls[0]).outcome).toBe('success')
   expect(selectRun(data,'retry')).toMatchObject({outcome:'incomplete',duration:undefined})
   expect(selectRun(data,'setup')).toBeUndefined()

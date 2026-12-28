@@ -6,7 +6,7 @@ As of 28 December 2026: specifications prepared, app implementation not started 
 |---|---|---|
 | P1 Project setup | Implemented | Browser check and owner review pending |
 | P2 Import/parser | Implemented | Private baseline verified, interactive checks pending |
-| P3 Dashboard/graph | Pending | |
+| P3 Dashboard/graph | Implemented | Browser and owner review pending |
 | P4 Assertions | Pending | |
 | P5 Regression | Pending | |
 | P6 Runtime/agentification | Pending | Official upstream revision/API/provider not yet verified |
@@ -40,3 +40,11 @@ Existing evidence from prior separate runtime experiment: Harbor Tours and Guest
 - Separate local Vitest probe (removed afterward) confirmed 404 events, zero normalization warnings, root s3 error with end.durationMs 424006.5, 4 distinct model spans including 1 error, exactly one remote_call (s12 Guesthouse success), no Pizza call. Original remains ignored and unchanged.
 - No browser connected. Static React rendering tested. Interactive replacement, reset, keyboard, small-screen layout and pagination checks are documented in README.
 - Pending owner review and checkpoint. Next action is browser verification before P3 approval.
+
+## 28 December 2026 - P3.1, P3.2, P3.3
+
+- P2 checkpoint 957adee. Updated README.md, this log, src/index.css, src/fixtures/sample.ts, src/domain/trace/{normalize,trace.test}.ts and src/features/traces/Inspector{,.test}.tsx. Added analysis.ts and analysis.test.ts in the trace domain and Dashboard, Communication, Evidence and RawEvents components in features/traces.
+- Selected-run counts and inclusive duration bars, error links, directed React Flow graph with a keyboard-accessible list, nested span filters, phase filtering and source evidence. Above 60 networks the list replaces the canvas. No dependencies added.
+- npm run lint exit 0. npm test exit 0 (26 tests across 4 files). npm run build exit 0 with a bundler warning about the use no memo directive in react-compiler-runtime. Local dev server HTTP 200.
+- Private local probe passed and was removed. Two networks, only s12 Harbor Tours to Guesthouse successful (~196220.3 ms), no Pizza edge. Two tools, three successful models and one failed model. Deadline message refers to 300 seconds, error events #401 (s379), #402 (s4), #403 (s3). Root elapsed 424006.5 ms. Verified static rendering of dashboard and s12, s379 and s3 evidence. Original file remains ignored.
+- No connected browser. Interactive graph, dialog, keyboard and small-screen checks in README pending. Owner review and checkpoint pending before P4.

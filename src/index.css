@@ -28,3 +28,54 @@ button {
 button:hover { border-color: #9da7ff; }
 button:disabled { opacity: .5; cursor: default; }
 select { max-width: 100%; }
+
+.panel, button.metric {
+  background: #101725;
+  border: 1px solid #2a364c;
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 22px);
+  text-align: left;
+}
+.panel h3, dialog h3 { font-size: 1.15rem; font-weight: 600; }
+.panel p, button.metric { color: #b7c5db; }
+button.metric { align-content: start; }
+button.metric strong { display: block; font-size: 1.55rem; margin-block: 5px; }
+button.metric:hover, button.row:hover, button.bar:hover { background: #202c42; }
+.error { color: #ff9aab; }
+.success { color: #60e7c2; }
+.incomplete, .unknown { color: #ffcf78; }
+button.row, button.bar {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  text-align: left;
+  border: none;
+  border-top: 1px solid #293447;
+  width: 100%;
+  padding: 12px 4px;
+}
+button.bar { grid-template-columns: 150px 1fr 170px; }
+button.bar:last-child { margin-bottom: 0; }
+.panel input, select {
+  max-width: 100%;
+  background: #111827;
+  border: 1px solid #52627c;
+  border-radius: 8px;
+  padding: 8px;
+}
+dialog {
+  margin: auto;
+  width: min(94vw, 760px);
+  max-height: 85dvh;
+  background: #101725;
+  color: #edf2ff;
+  border: 1px solid #415279;
+  border-radius: 16px;
+}
+dialog::backdrop { background: #050810bd; }
+dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow: auto; color: #c3d0ea; }
+:focus-visible { outline: 2px solid #abb8ff; outline-offset: 3px; }
+@media (max-width: 640px) {
+  button.bar, button.row { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+}
