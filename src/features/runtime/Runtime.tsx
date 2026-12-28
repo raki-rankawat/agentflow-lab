@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { readTrace, type Trace } from '../../domain/trace/parse'
+import { markAssistantControls } from './discovery'
 
 // Mount contract from agentify-website templates/site.js and runtime/index.js.
 type BootResult = {
@@ -24,6 +25,8 @@ export default function Runtime({ inspect }: { inspect:(trace:Trace) => void }) 
         originUrl:base.href, sandboxWorkerUrl:new URL('runtime/sandbox-worker.js',base).href,
       })
       const { engine,trace } = runtime
+      const mount = document.getElementById('agent-app')
+      if (mount) markAssistantControls(mount)
       setTrace(trace)
       setStatus(!engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === 'demo')
         ? 'Runtime loaded. Configure AI model settings before sending a question.'

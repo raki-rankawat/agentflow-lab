@@ -82,7 +82,10 @@ export default function App() {
           }}/>
           <button className="primary" onClick={() => picker.current?.click()}><Upload size={16}/>
             {busy ? 'Reading…' : loaded ? 'Replace JSON' : 'Import JSON'}</button>
-          {(loaded || page.id === 'assistant') && <button onClick={() => {load(sample); if (page.id === 'assistant') location.hash = 'overview'}}>Try synthetic demo</button>}
+          {(loaded || page.id === 'assistant') && <button onClick={() => {
+            load(sample)
+            if (page.id === 'assistant') location.hash = 'overview'
+          }}>{page.id === 'assistant' ? 'Load synthetic demo' : 'Try synthetic demo'}</button>}
           {(loaded || busy || error) && <button onClick={() => load()}><RotateCcw size={15}/>Reset</button>}
         </div>
       </header>
