@@ -1,4 +1,4 @@
-﻿import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { analyze, field, type Run } from '../../domain/trace/analysis'
 import { describe, type Span } from '../../domain/trace/normalize'
 import Communication, { summary } from './Communication'
@@ -33,7 +33,7 @@ export default function Dashboard({ run }: { run: Run }) {
       .some(v => v.toLowerCase().includes(query.toLowerCase()))))
   return <>
     <nav className="flex flex-wrap gap-5 text-indigo-300 underline" aria-label="Run sections">
-      <a href="#communication">Trace &amp; Graph</a><a href="#timeline">Timeline</a><a href="#assertions">Assertions</a><a href="#raw">Raw events</a>
+      <a href="#communication">Trace &amp; Graph</a><a href="#timeline">Timeline</a><a href="#assertions">Assertions</a><a href="#compare">Compare</a><a href="#raw">Raw events</a>
     </nav>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <button className="metric" onClick={() => inspect([run.root])}>Run · {run.root.id}

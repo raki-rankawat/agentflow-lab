@@ -5,7 +5,7 @@ export const sample: Trace = {
   events: [
     { seq: 0, t: 0, phase: 'start', kind: 'compile', id: 'setup', peers: ['bakery'] },
     { seq: 1, t: 5, phase: 'end', kind: 'compile', id: 'setup', status: 'ok' },
-    { seq: 2, t: 10, phase: 'start', kind: 'run', id: 'trip' },
+    { seq: 2, t: 10, phase: 'start', kind: 'run', id: 'trip', input: 'When is the museum open?' },
     { seq: 3, t: 11, phase: 'start', kind: 'agent', id: 'guide', parent: 'trip', network: 'city_guide', origin: 'guide.example' },
     { seq: 4, t: 12, phase: 'start', kind: 'remote_call', id: 'peer', parent: 'guide', network: 'museum', origin: 'guide.example', peerOrigin: 'museum.example', requestPayload: 'Opening days?' },
     { seq: 5, t: 30, phase: 'note', kind: 'agent_result', parent: 'peer', text: 'Open Tuesday' },

@@ -17,14 +17,14 @@ export default function Inspector({ session, name, demo = false }: { session: Se
       {session.warnings.length > 100 && 'Showing first 100.'}
     </details>}
     {run ? <>
-      <label>Root run <select className="rounded border border-slate-600 bg-slate-900 p-2" value={id}
+      <label id="baseline">Root run <select className="rounded border border-slate-600 bg-slate-900 p-2" value={id}
         onChange={e => setId(e.target.value)}>
         {session.roots.map(r => <option key={r.id} value={r.id}>{r.id}</option>)}
       </select></label>
       <p className="mt-4">Outcome: {run.outcome} · Duration: {run.duration ? run.duration.ms + ' ms (' + run.duration.source + ')' : 'N/A'}</p>
       <p>{run.events.length} run events · {run.spans.length} spans · {run.models.length} model calls · {run.calls.length} remote calls</p>
       <Dashboard key={id} run={run}/>
-      <Assertions run={run} demo={demo}/>
+      <Assertions source={{session,name}} run={run} demo={demo}/>
       <label className="block"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Include entire session</label>
     </> : <p>No root run found. Showing session events.</p>}
     <h3 id="raw" className="text-lg font-semibold">Raw events</h3>

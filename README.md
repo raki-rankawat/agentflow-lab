@@ -1,6 +1,6 @@
 # AgentFlow Lab
 
-Phase 4 supports local v1 JSON import up to 10 MiB, root selection a run dashboard, communication graph, nested timeline paginated event inspection and editable assertions. No provider, API key or backend is needed.
+Phase 5 supports local v1 JSON import up to 10 MiB, root selection a run dashboard, communication graph, nested timeline paginated event inspection editable assertions and offline comparison. No provider, API key or backend is needed.
 
 ## Run locally
 
@@ -35,3 +35,11 @@ With the original local trace, confirm the sole Guesthouse call s12 succeeded an
 Choose Try synthetic demo, open Assertions and press Run test. The trip preset should show three passes and one failure. Change the model limit to 0 and verify results clear before rerunning. Switch to retry and rerun for inconclusive results. Add a forbidden tool and check that a blank name blocks evaluation. Remove it or reset the suite.
 
 Imported traces start with the Guesthouse example. Edit the target to fit other recordings. Tool and network identifiers match exactly. A missing tool only passes a prohibition when the capture supports an absence claim. Unassigned operations conservatively block such claims. Results refer only to the selected recording. No inference or external calls are involved.
+
+## Phase 5 review
+
+Choose Try synthetic demo, keep trip selected, follow Compare and choose Use synthetic candidate. Museum fallback handles an unsuccessful lookup. The peer success rule regresses and the root success rule improves. Duration changes by ?50.1 ms. Edit a rule in Assertions and check both columns update together.
+
+Choose Another root from this trace to compare against retry. Expect missing task and incomplete evidence warnings, N/A deltas and lost evidence. For recorded data import a baseline through Import JSON, select its root, then use Import candidate and select the second root. A rejected candidate must preserve the previous selection.
+
+Export summary JSON downloads aggregate metrics, transition types, statuses and aliased evidence with event numbers. Match rule numbers to the current editor order. Review before sharing. Clear candidate releases the second recording and Reset clears both. No agent runs are triggered.

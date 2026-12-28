@@ -1,4 +1,6 @@
-﻿import { useRef, useState } from 'react'
+import Compare from './Compare'
+import type { Session } from '../../domain/trace/normalize'
+import { useRef, useState } from 'react'
 import { labels, newRule, preset, validate, type Rule } from '../../domain/assertions/suite'
 import { evaluateSuite, type Result } from '../../domain/assertions/evaluate'
 import type { Run } from '../../domain/trace/analysis'
@@ -58,7 +60,7 @@ function Runner({ run, rules }: { run:Run, rules:Rule[] }) {
   </>
 }
 
-export default function Assertions({ run, demo }: { run:Run, demo:boolean }) {
+export default function Assertions({ run, demo, source }: { run:Run, demo:boolean, source?:{session:Session,name:string} }) {
   const [rules,setRules] = useState(() => preset(demo).rules)
   const [kind,setKind] = useState<Rule['kind']>('tool-called')
   const [revision,setRevision] = useState(0)
@@ -67,7 +69,8 @@ export default function Assertions({ run, demo }: { run:Run, demo:boolean }) {
     setRules(updated)
     setRevision(n => n + 1)
   }
-  return <section id="assertions" className="panel space-y-4">
+  return <>
+  <section id="assertions" className="panel space-y-4">
     <h3>Assertions · Suite v1</h3>
     <p>Check recorded evidence for {run.root.id} locally. Passing checks cannot establish factual accuracy or safety.</p>
     {rules.map((r,i) => <fieldset key={r.id}>
@@ -84,4 +87,6 @@ export default function Assertions({ run, demo }: { run:Run, demo:boolean }) {
     </div>
     <Runner key={JSON.stringify([run.root.id,revision])} run={run} rules={rules}/>
   </section>
+  {source && <Compare baseline={run} suite={{version:1,rules}} source={{...source,demo}}/>}
+  </>
 }

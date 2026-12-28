@@ -8,7 +8,7 @@ As of 28 December 2026: specifications prepared, app implementation not started 
 | P2 Import/parser | Implemented | Private baseline verified, interactive checks pending |
 | P3 Dashboard/graph | Implemented | Browser and owner review pending |
 | P4 Assertions | Implemented | Interactive and owner review pending |
-| P5 Regression | Pending | |
+| P5 Regression | Implemented | Interactive review pending |
 | P6 Runtime/agentification | Pending | Official upstream revision/API/provider not yet verified |
 | P7 Submission | Pending | Public URL, conformance, demo video not yet delivered |
 
@@ -56,3 +56,11 @@ Existing evidence from prior separate runtime experiment: Harbor Tours and Guest
 - npm run lint exit 0. npm test exit 0 (34 passed, 6 files). npm run build exit 0 with the existing react-compiler-runtime use no memo warning.
 - Temporary private baseline probe passed and was removed. Guesthouse s12 pass, root s3 error fails expected success, 424006.5 ms fails 300000 ms limit, four model spans s7/s17/s22/s379 pass inclusive maximum 4. Synthetic tests include incomplete runs, tool listings versus executions, missing identities, invalid definitions and static UI rendering.
 - No browser connected. Interactive editor and reset checks in README pending. Awaiting owner review and checkpoint before P5.
+
+## 28 December 2026 - P5.1, P5.2
+
+- P4 checkpoint 12837e9. Added src/domain/comparison/{compare,compare.test}.ts, src/features/testing/{Compare,Compare.test}.tsx and src/fixtures/candidate.ts. Updated Assertions, Dashboard, Inspector, sample fixture, index.css, README.md and this log.
+- Selected root is baseline. Candidate can be imported, another root or a synthetic recording. Shared suite updates both columns. Signed deltas, evidence transitions, missing or different input warnings and user-initiated aggregate JSON with aliased identifiers. No dependencies or providers added.
+- Museum example shows peer success regression, root improvement, duration delta ?50.1 ms. Incomplete retry retains unavailable values. Export tests check private strings are omitted.
+- npm run lint exit 0. npm test exit 0 (39 passed across 8 files). npm run build exit 0 with warnings for the 506.86 kB minified JS chunk and react-compiler-runtime use no memo directive. Local server HTTP 200.
+- No connected browser. Static rendering tested. Interactive candidate replacement, editor refresh and download checks in README pending. Owner review and checkpoint required before P6. No runtime work started.
