@@ -24,7 +24,7 @@ function Page({ events }: { events: readonly Event[] }) {
       <details key={e.seq} className="border-t border-white/10 py-3">
         <summary className="cursor-pointer">
           <span className="font-mono text-indigo-300">#{e.seq}</span> {e.kind} · {e.phase} · {e.id ?? '—'} · {typeof e.status === 'string' && e.status + ' · '}
-          <span className="text-slate-400">{time(e.t) ? e.t + ' ms' : 'N/A'}</span>
+          <span className="text-slate-400">{time(e.t) ? e.t.toLocaleString('en-US',{maximumFractionDigits:3}) + ' ms' : 'N/A'}</span>
         </summary>
         <pre className="mt-3 max-h-80 overflow-auto rounded-lg bg-black/30 p-4 text-xs">{format(e)}</pre>
       </details>)}

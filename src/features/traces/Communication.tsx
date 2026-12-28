@@ -8,8 +8,8 @@ export function summary(spans: Span[]) {
   return Object.entries(counts).filter(([,n]) => n).map(([k,n]) => n + ' ' + k).join(' · ')
 }
 
-export default function Communication({ data, inspect }: {
-  data: Analysis, inspect: (s: Span[]) => void
+export default function Communication({ data, inspect, visible }: {
+  visible:boolean, data: Analysis, inspect: (s: Span[]) => void
 }) {
   const nodes = data.nodes.map((n,i) => ({
     id: n.id, type: 'default',
@@ -26,18 +26,20 @@ export default function Communication({ data, inspect }: {
       markerEnd:{type:MarkerType.ArrowClosed,color}, style:{stroke:color,strokeWidth:2},
       labelStyle:{fill:color}, labelBgStyle:{fill:'#10141e'}, data:{calls:e.calls} }
   })
-  return <section id="communication" className="panel">
-    <h3>Communication</h3>
+  return <section id="communication" tabIndex={-1} className="panel">
+    <h2>Communication</h2>
     <p>Observed networks · Arrows represent recorded remote calls only.</p>
     {!edges.length && <p>No remote calls observed.</p>}
-    {!!nodes.length && nodes.length <= 60 &&
-      <div className="my-4 h-64 rounded-xl bg-[#0c111c]">
+    {visible && !!nodes.length && nodes.length <= 60 &&
+      <div className="my-4 overflow-x-auto rounded-xl bg-[#0c111c]" tabIndex={0} aria-label="Scrollable network graph">
+        <div className="h-64 min-w-[680px]">
         <ReactFlow nodes={nodes} edges={edges} fitView maxZoom={1.5} minZoom={0.05}
           nodesConnectable={false} nodesDraggable={false} zoomOnScroll={false}
           onNodeClick={(_,n) => inspect(n.data.evidence)}
           onEdgeClick={(_,e) => inspect(e.data.calls)}>
           <Background color="#46526c"/>
         </ReactFlow>
+        </div>
       </div>}
     {nodes.length > 60 && <p>Large graph shown as an adjacency list.</p>}
     <div className="flex flex-wrap gap-2">

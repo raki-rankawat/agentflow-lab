@@ -1,26 +1,21 @@
-import { useMemo, useRef, useState } from 'react'
+import type { Section } from '../../components/navigation'
+import { useMemo, useState } from 'react'
 import { analyze, field, type Run } from '../../domain/trace/analysis'
 import { describe, type Span } from '../../domain/trace/normalize'
 import Communication, { summary } from './Communication'
-import Evidence from './Evidence'
 
 function elapsed(span: Span) {
   const d = describe(span).duration
   if (!d) return 'N/A'
-  return d.ms >= 1000 ? (d.ms / 1000).toFixed(2) + ' s' : d.ms + ' ms'
+  return d.ms >= 1000 ? (d.ms / 1000).toFixed(2) + ' s' : d.ms.toLocaleString('en-US',{maximumFractionDigits:3}) + ' ms'
 }
 
-export default function Dashboard({ run }: { run: Run }) {
+export default function Dashboard({ run, section, inspect }: { run:Run, section:Section, inspect:(spans:Span[])=>void }) {
   const data = useMemo(() => analyze(run), [run])
   const [kind, setKind] = useState('')
   const [status, setStatus] = useState('')
   const [query, setQuery] = useState('')
-  const [selection, setSelection] = useState<Span[]>([])
-  const dialog = useRef<HTMLDialogElement>(null)
-  function inspect(spans: Span[]) {
-    setSelection(spans)
-    dialog.current?.showModal()
-  }
+  const successful = run.calls.filter(s => describe(s).outcome === 'success')
   const metrics = [
     { title:'Model calls', spans:run.models },
     { title:'Tools', spans:data.tools },
@@ -32,27 +27,39 @@ export default function Dashboard({ run }: { run: Run }) {
     (!query || [s.id,s.kind,...['network','agent','tool','model','origin','error'].map(k => field(s,k))]
       .some(v => v.toLowerCase().includes(query.toLowerCase()))))
   return <>
-    <nav className="flex flex-wrap gap-5 text-indigo-300 underline" aria-label="Run sections">
-      <a href="#communication">Trace &amp; Graph</a><a href="#timeline">Timeline</a><a href="#assertions">Assertions</a><a href="#compare">Compare</a><a href="#raw">Raw events</a>
-    </nav>
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div hidden={section !== 'overview'} className="stack">
+    <div className="metrics">
       <button className="metric" onClick={() => inspect([run.root])}>Run · {run.root.id}
-        <strong className={run.outcome}>{run.outcome}</strong>{elapsed(run.root)} elapsed
+        <strong className={run.outcome}>{run.outcome}</strong>Root outcome
+      </button>
+      <button className="metric" onClick={() => inspect([run.root])}>Elapsed
+        <strong>{elapsed(run.root)}</strong>{run.duration ? run.duration.ms >= 1000 ? run.duration.ms + ' ms' : run.duration.source : 'Unavailable'}
       </button>
       {metrics.map(m => <button className="metric" key={m.title} disabled={!m.spans.length}
         onClick={() => inspect(m.spans)}>{m.title}<strong>{m.spans.length}</strong>
         {summary(m.spans) || 'None observed'}</button>)}
     </div>
-    <p>{field(run.root,'origin')} · {field(run.root,'input') || 'No input recorded'}</p>
+    <section className="panel finding">
+      <h2>Run summary</h2>
+      <p>{field(run.root,'input') || 'No input recorded'} {field(run.root,'origin')}</p>
+      {successful.length > 0 && <p>{successful.map(s =>
+        <button key={s.id} className="reference" onClick={() => inspect([s])}>
+          {field(s,'network') || 'Peer'} ({s.id}) succeeded
+        </button>)} · Parent {run.root.id} {run.outcome}</p>}
+      <nav className="shortcuts" aria-label="Run sections">
+        <a href="#communication">Trace &amp; Graph →</a><a href="#assertions">Assertions →</a>
+        <a href="#compare">Regression Testing →</a>
+      </nav>
+    </section>
     {!!data.errors.length && <section className="panel border-rose-400/40!">
-      <h3 className="error">Error evidence</h3>
+      <h2 className="error">Error evidence</h2>
       <p>Errors can propagate through parent spans. Deadline messages and elapsed time are separate measurements.</p>
       {data.errors.map(s => <button key={s.id} className="mt-2 block w-full text-left" onClick={() => inspect([s])}>
         <b className="error">#{s.end?.seq} · {s.kind} {s.id}</b> {field(s,'error') || 'Terminal error'}
       </button>)}
     </section>}
     <section className="panel">
-      <h3>Inclusive durations</h3>
+      <h2>Inclusive durations</h2>
       <p>Nested calls overlap. Bars are relative to the longest operation.</p>
       {!data.timed.length && <p>No model, tool or remote calls observed.</p>}
       {data.timed.map(s => {
@@ -65,9 +72,14 @@ export default function Dashboard({ run }: { run: Run }) {
         </button>
       })}
     </section>
-    <Communication data={data} inspect={inspect}/>
-    <section id="timeline" className="panel">
-      <h3>Span timeline</h3>
+    </div>
+    <div hidden={section !== 'trace'} className="stack">
+    <nav className="shortcuts" aria-label="Trace sections">
+      <a href="#communication">Communication</a><a href="#timeline">Timeline</a><a href="#raw">Raw events</a>
+    </nav>
+    <Communication data={data} inspect={inspect} visible={section === 'trace'}/>
+    <section id="timeline" tabIndex={-1} className="panel">
+      <h2>Span timeline</h2>
       <div className="my-3 flex flex-wrap gap-2">
         <input aria-label="Search spans" placeholder="ID, model, tool, agent…" value={query} onChange={e => setQuery(e.target.value)}/>
         <select aria-label="Span kind" value={kind} onChange={e => setKind(e.target.value)}>
@@ -87,9 +99,6 @@ export default function Dashboard({ run }: { run: Run }) {
         <span className={describe(s).outcome}>{describe(s).outcome} · {elapsed(s)}</span>
       </button>)}
     </section>
-    <dialog ref={dialog} onClose={() => setSelection([])}>
-      <form method="dialog" className="sticky top-0 bg-slate-900 p-3 text-right"><button>Close</button></form>
-      {!!selection.length && <Evidence spans={selection}/>}
-    </dialog>
+    </div>
   </>
 }

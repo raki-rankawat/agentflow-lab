@@ -1,6 +1,8 @@
-﻿import { useMemo, useRef, useState } from 'react'
+import { Reference, Selection } from '../traces/Selection'
+import Evidence from '../traces/Evidence'
+import { useMemo, useRef, useState } from 'react'
 import { compareRuns, safeSummary, type Comparison } from '../../domain/comparison/compare'
-import { normalize, selectRun, type Session } from '../../domain/trace/normalize'
+import { normalize, selectRun, type Session, type Span } from '../../domain/trace/normalize'
 import { readTrace } from '../../domain/trace/parse'
 import type { Run } from '../../domain/trace/analysis'
 import { validate, type Suite } from '../../domain/assertions/suite'
@@ -17,12 +19,25 @@ function Outcome({ result }: { result:Result }) {
     <details>
       <summary className="cursor-pointer text-indigo-200">Evidence</summary>
       {result.explanation}
-      {result.evidence.map(e => <div key={e.id}>{e.id} #{e.seq.join(', #')}</div>)}
+      {result.evidence.map(e => <Reference key={e.id} evidence={e}/>)}
     </details>
   </td>
 }
 
-export function Report({ report }: { report:Comparison }) {
+export function Report({ report, candidateRun }: { report:Comparison, candidateRun?:Run }) {
+  const [pickedId,setPickedId] = useState<string>()
+  const panel = useRef<HTMLElement>(null)
+  const spans = useMemo(() => new Map(candidateRun?.spans.map(s => [s.id,s])),[candidateRun])
+  const picked = pickedId ? spans.get(pickedId) : undefined
+  const candidateSelection = {
+    spans, inspect: (items:Span[]) => {
+      setPickedId(items[0].id)
+      requestAnimationFrame(() => {
+        panel.current?.focus({preventScroll:true})
+        panel.current?.scrollIntoView({block:'start'})
+      })
+    },
+  }
   return <>
     {report.task !== 'matching' && <p role="alert">Task inputs are {report.task}. These runs may represent different tasks.</p>}
     {report.measurements.some(m => m.delta === null) && <p role="alert">Evidence is incomplete. Unavailable measurements are shown as N/A.</p>}
@@ -39,11 +54,17 @@ export function Report({ report }: { report:Comparison }) {
         <thead><tr><th>Rule and expectation</th><th>Baseline</th><th>Candidate</th><th>Transition</th></tr></thead>
         <tbody>{report.assertions.map(row => <tr key={row.before.assertionId}>
           <td>{row.label}<div className="text-slate-400">{row.before.expected}</div></td>
-          <Outcome result={row.before}/><Outcome result={row.after}/>
+          <Outcome result={row.before}/><Selection.Provider value={candidateSelection}><Outcome result={row.after}/></Selection.Provider>
           <td className={row.change === 'regression' ? 'error' : row.change === 'improvement' ? 'success' : ''}>{row.change}</td>
         </tr>)}</tbody>
       </table>
     </div>
+    {picked && candidateRun &&
+      <section ref={panel} tabIndex={-1} aria-label="Candidate evidence" className="panel evidence">
+        <button className="float-right" onClick={() => setPickedId(undefined)}>Close</button>
+        <h3>Candidate · {candidateRun.root.id}</h3>
+        <Evidence key={picked.id} spans={[picked]}/>
+      </section>}
   </>
 }
 
@@ -57,6 +78,7 @@ function download(report:Comparison, a:boolean, b:boolean) {
 }
 
 export default function Compare({ baseline, source, suite }: { baseline:Run, source:Source, suite:Suite }) {
+  const [sourceKey,setSourceKey] = useState(0)
   const [other,setOther] = useState<Source>()
   const [id,setId] = useState('')
   const [error,setError] = useState('')
@@ -67,6 +89,7 @@ export default function Compare({ baseline, source, suite }: { baseline:Run, sou
     pending.current++
     setBusy(false)
     setError('')
+    setSourceKey(n => n + 1)
     setOther(next)
     setId(next?.session.roots[0]?.id ?? '')
   }
@@ -87,7 +110,7 @@ export default function Compare({ baseline, source, suite }: { baseline:Run, sou
   const report = useMemo(() => run && !issue ? compareRuns(baseline,run,suite) : undefined,
     [baseline,run,issue,suite])
   return <section id="compare" className="panel space-y-4">
-    <h3>Compare runs</h3>
+    <h2>Compare runs</h2>
     <p>Both recordings use the current assertion suite. Changes update automatically without re-executing agents.</p>
     <p><b>Baseline</b> · {source.demo ? 'Synthetic' : 'Recorded'} · {source.name} · {baseline.root.id} <a className="underline" href="#baseline">Change root</a></p>
     <div className="flex flex-wrap gap-2">
@@ -113,7 +136,7 @@ export default function Compare({ baseline, source, suite }: { baseline:Run, sou
     {other?.session === source.session && id === baseline.root.id ? <p role="alert">Choose two different roots.</p> :
       issue ? <p role="alert">Fix the assertion suite before comparing.</p> :
       report && other && <>
-        <Report report={report}/>
+        <Report key={JSON.stringify([sourceKey,id])} report={report} candidateRun={run}/>
         <button onClick={() => download(report,source.demo,other.demo)}>Export summary JSON</button>
         <p>Uses aliases and sequence numbers. Excludes filenames, custom labels and trace text.</p>
       </>}

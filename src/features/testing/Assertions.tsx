@@ -1,3 +1,5 @@
+import { Reference } from '../traces/Selection'
+import type { Section } from '../../components/navigation'
 import Compare from './Compare'
 import type { Session } from '../../domain/trace/normalize'
 import { useRef, useState } from 'react'
@@ -41,7 +43,7 @@ export function Results({ results, names }: { results: Result[], names:string[] 
           <td>{names[i]}</td><td className={r.status === 'pass' ? 'success' : r.status === 'fail' ? 'error' : 'unknown'}>{r.status}</td>
           <td>{r.expected}</td><td>{r.actual ?? 'N/A'}</td>
           <td>{r.explanation}<div className="font-mono text-xs text-indigo-200">
-            {r.evidence.map(e => e.id + ' #' + e.seq.join(', #')).join(' · ')}
+            {r.evidence.map(e => <Reference key={e.id} evidence={e}/>)}
           </div></td>
         </tr>)}</tbody>
       </table>
@@ -60,7 +62,7 @@ function Runner({ run, rules }: { run:Run, rules:Rule[] }) {
   </>
 }
 
-export default function Assertions({ run, demo, source }: { run:Run, demo:boolean, source?:{session:Session,name:string} }) {
+export default function Assertions({ run, demo, source, section = 'assertions' }: { section?:Section, run:Run, demo:boolean, source?:{session:Session,name:string} }) {
   const [rules,setRules] = useState(() => preset(demo).rules)
   const [kind,setKind] = useState<Rule['kind']>('tool-called')
   const [revision,setRevision] = useState(0)
@@ -70,8 +72,8 @@ export default function Assertions({ run, demo, source }: { run:Run, demo:boolea
     setRevision(n => n + 1)
   }
   return <>
-  <section id="assertions" className="panel space-y-4">
-    <h3>Assertions · Suite v1</h3>
+  <section hidden={section !== 'assertions'} id="assertions" className="panel space-y-4">
+    <h2>Rule editor · Suite v1</h2>
     <p>Check recorded evidence for {run.root.id} locally. Passing checks cannot establish factual accuracy or safety.</p>
     {rules.map((r,i) => <fieldset key={r.id}>
       <legend>{i+1} · {labels[r.kind]}</legend>
@@ -87,6 +89,8 @@ export default function Assertions({ run, demo, source }: { run:Run, demo:boolea
     </div>
     <Runner key={JSON.stringify([run.root.id,revision])} run={run} rules={rules}/>
   </section>
+  <div hidden={section !== 'compare'}>
   {source && <Compare baseline={run} suite={{version:1,rules}} source={{...source,demo}}/>}
+  </div>
   </>
 }

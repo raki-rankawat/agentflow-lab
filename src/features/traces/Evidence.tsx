@@ -14,8 +14,8 @@ export default function Evidence({ spans }: { spans: Span[] }) {
       {spans.map((item,i) => <option key={item.id} value={i}>{item.id} · {item.kind}</option>)}
     </select></label>}
     <h3>{s.kind} · {s.id} · <span className={outcome}>{outcome}</span></h3>
-    <p>Start {s.start ? "#" + s.start.seq : "N/A"} ? End {s.end ? "#" + s.end.seq : "N/A"}</p>
-    <p>Parent {s.parent ?? '—'} · Duration {duration ? duration.ms + ' ms (' + duration.source + ')' : 'N/A'}</p>
+    <p>Start {s.start ? "#" + s.start.seq : "N/A"} · End {s.end ? "#" + s.end.seq : "N/A"}</p>
+    <p>Parent {s.parent ?? '—'} · Duration {duration ? duration.ms.toLocaleString('en-US',{maximumFractionDigits:3}) + ' ms (' + duration.source + ')' : 'N/A'}</p>
     {['origin','agent','network','model','tool','method','peerOrigin','input','requestPayload','args',
       'responsePreview','resultPreview','error'].map(key => {
       const value = s.end?.[key] ?? s.start?.[key] ?? field(s,key)

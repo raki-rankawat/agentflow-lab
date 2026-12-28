@@ -49,7 +49,6 @@ export default function Runtime({ inspect }: { inspect:(trace:Trace) => void }) 
         return setMessage('No assistant run yet. Send a question first.')
       inspect(result.trace)
       setMessage('Snapshot loaded into Overview.')
-      document.getElementById('overview')?.scrollIntoView()
     } catch { setMessage('Snapshot unavailable. Try the runtime JSON export.') }
   }
 
