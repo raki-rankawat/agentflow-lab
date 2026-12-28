@@ -43,3 +43,17 @@ Choose Try synthetic demo, keep trip selected, follow Compare and choose Use syn
 Choose Another root from this trace to compare against retry. Expect missing task and incomplete evidence warnings, N/A deltas and lost evidence. For recorded data import a baseline through Import JSON, select its root, then use Import candidate and select the second root. A rejected candidate must preserve the previous selection.
 
 Export summary JSON downloads aggregate metrics, transition types, statuses and aliased evidence with event numbers. Match rule numbers to the current editor order. Review before sharing. Clear candidate releases the second recording and Reset clears both. No agent runs are triggered.
+
+## Architecture and limits
+
+React and strict TypeScript render the local inspector. src/domain/trace validates version 1 JSON and groups operations by span ID. src/domain/assertions evaluates typed rules on a selected root. src/domain/comparison applies one suite to both recordings. React Flow draws observed calls. The official runtime has its own data source and an explicit snapshot handoff to the importer. Missing evidence can make checks inconclusive. An offline replay does not execute agents.
+
+## Netlify release preparation
+
+Run `npm.cmd run release:check` in the Git checkout with Node 26. It builds dist/, checks the static file inventory against tracked public files, validates the demo and checks license notices and header definitions. These checks cannot identify every possible secret in arbitrary text. Review the build before publication.
+
+netlify.toml selects the build command and dist/ output. public/_headers scopes discovery CORS and restricts the sandbox worker. Publish only dist/ after approval. Verify the actual HTTPS headers and discovery files on the deployed host, including .well-known paths. Run the separate runtime checks in [RUNTIME.md](RUNTIME.md). Local file checks alone cannot establish browser conformance. See [SUBMISSION.md](SUBMISSION.md) for judge instructions, draft description and recording script.
+
+## Licensing
+
+Original Lab code is under [MIT](LICENSE). Vendored runtime and upstream template material retain their Apache-2.0 terms and notices as described in RUNTIME.md. Production builds include LICENSE.txt, third-party.md, agentic-web-LICENSE.txt and runtime/LICENSE.txt. Private recordings are excluded.

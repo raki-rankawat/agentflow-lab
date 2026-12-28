@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "runtime:demo": "node scripts/demo.mjs",
-    "runtime:test": "node --test scripts/runtime-check.mjs"
+    "runtime:test": "node --test scripts/runtime-check.mjs",
+    "release:check": "npm run build && node scripts/release-check.mjs"
   },
   "dependencies": {
     "@xyflow/react": "^13.1.0",

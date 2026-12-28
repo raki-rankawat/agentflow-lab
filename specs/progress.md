@@ -10,7 +10,7 @@ As of 28 December 2026: specifications prepared, app implementation not started 
 | P4 Assertions | Implemented | Interactive and owner review pending |
 | P5 Regression | Implemented | Interactive review pending |
 | P6 Runtime/agentification | Partial | Scripted checks passed. Live gate pending |
-| P7 Submission | Pending | Public URL, conformance, demo video not yet delivered |
+| P7 Submission | Local preparation only | Public release and live gate pending |
 
 Existing evidence from prior separate runtime experiment: Harbor Tours and Guesthouse ran locally; cross-site remote_call s12 succeeded, top-level run s3 errored, 404 raw events, four model calls. This is not a passing end-to-end runtime demo.
 
@@ -72,3 +72,10 @@ Existing evidence from prior separate runtime experiment: Harbor Tours and Guest
 - npm run lint exit 0. npm test exit 0 (40 passed). npm run runtime:test exit 0 (3 passed with scripted inference). npm run build exit 0 with 509.75 kB chunk and react-compiler-runtime directive warnings. Official build --check and check_partner exit 0. Loopback production preview served runtime and worker with expected types and worker CSP. Private trace path returned 404.
 - Official check_site --files-only exit 1, overall FAIL because page check skipped. Files meet Stage 1 criteria with local HTTP warning. No browser connected. No provider requests, keys, deployment, partner runs or live trace. Scripted engine turn verified actual read registration, dispatch and v1 evidence only.
 - Pending owner review and separate authorization for browser/provider verification. Do not claim conformance or advance to release yet.
+
+## 28 December 2026 - P7.1 and P7.2 partial, P7.3 pending
+
+- Phase 6 checkpoint a514040. Owner selected Netlify, local MIT licensing and scripted-only verification. Added LICENSE, netlify.toml, public/_headers, scripts/release-check.mjs and SUBMISSION.md. Updated README.md, package.json, package-lock.json, vite.config.ts and this log.
+- npm run lint exit 0. npm test exit 0 (40 passed). npm run runtime:test exit 0 (3 scripted tests). npm run release:check exit 0 including npm run build exit 0. Existing 509.75 kB chunk and react-compiler-runtime directive warnings remain. Release checks covered asset inventory, synthetic references, notices, tracked private paths and static header definitions.
+- Local production check_partner exit 0, private file URL 404. check_site --files-only exit 1, overall FAIL because browser check skipped. File criteria met with loopback HTTP warning. No browser connected for screenshots. No live requests, public deployment or submission.
+- Next action is owner review of local release materials. Pending separate authorization for live verification and publication, HTTPS checks, screenshots, owner-narrated public video and final entry. No conformance claim.
