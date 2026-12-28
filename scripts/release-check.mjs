@@ -5,6 +5,10 @@ import { readFileSync, readdirSync, lstatSync } from 'node:fs'
 import { demoSummary } from '../public/demo-summary.js'
 import { sample } from '../src/fixtures/sample.ts'
 
+for (const path of ['netlify.toml','public/_headers']) {
+  assert.notEqual(readFileSync(path,'utf8').charCodeAt(0),0xfeff,path + ' must be UTF-8 without a BOM')
+}
+
 const tracked = execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean)
 const privatePath = /(^|\/)(local-data|exports|\.env[^/]*|[^/]*agent-trace[^/]*\.json|[^/]*\.(pem|key|pfx|p12))($|\/)/i
 assert.ok(!tracked.some(path => privatePath.test(path)), 'Private path tracked. Review Git before publishing.')
