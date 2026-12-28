@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "agentflow_lab"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

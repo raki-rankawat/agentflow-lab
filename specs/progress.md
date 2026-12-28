@@ -9,7 +9,7 @@ As of 28 December 2026: specifications prepared, app implementation not started 
 | P3 Dashboard/graph | Implemented | Browser and owner review pending |
 | P4 Assertions | Implemented | Interactive and owner review pending |
 | P5 Regression | Implemented | Interactive review pending |
-| P6 Runtime/agentification | Pending | Official upstream revision/API/provider not yet verified |
+| P6 Runtime/agentification | Partial | Scripted checks passed. Live gate pending |
 | P7 Submission | Pending | Public URL, conformance, demo video not yet delivered |
 
 Existing evidence from prior separate runtime experiment: Harbor Tours and Guesthouse ran locally; cross-site remote_call s12 succeeded, top-level run s3 errored, 404 raw events, four model calls. This is not a passing end-to-end runtime demo.
@@ -64,3 +64,11 @@ Existing evidence from prior separate runtime experiment: Harbor Tours and Guest
 - Museum example shows peer success regression, root improvement, duration delta ?50.1 ms. Incomplete retry retains unavailable values. Export tests check private strings are omitted.
 - npm run lint exit 0. npm test exit 0 (39 passed across 8 files). npm run build exit 0 with warnings for the 506.86 kB minified JS chunk and react-compiler-runtime use no memo directive. Local server HTTP 200.
 - No connected browser. Static rendering tested. Interactive candidate replacement, editor refresh and download checks in README pending. Owner review and checkpoint required before P6. No runtime work started.
+
+## 28 December 2026 - P6.1 and P6.2 implemented, P6.3 partial
+
+- P5 checkpoint 25fdcc7. Inspected read-only upstream 3655714f0182f834c561b78ba012a9c604b569c1 and contest-start spec fd872b9. See RUNTIME.md for the Stage 1 single-agent allowance and broader section 6 requirements. Owner approved one local read, no partner actions, template router/model defaults and local scripted testing only.
+- Added public/ runtime, license copies, manifest, HOCON and generated artifacts, action, summary and CSS. Added scripts/ and src/features/runtime/Runtime.tsx. Updated App.tsx and its test, index.html, eslint.config.js, package.json, README.md, RUNTIME.md and progress. Runtime snapshots use official trace.export() with explicit replacement.
+- npm run lint exit 0. npm test exit 0 (40 passed). npm run runtime:test exit 0 (3 passed with scripted inference). npm run build exit 0 with 509.75 kB chunk and react-compiler-runtime directive warnings. Official build --check and check_partner exit 0. Loopback production preview served runtime and worker with expected types and worker CSP. Private trace path returned 404.
+- Official check_site --files-only exit 1, overall FAIL because page check skipped. Files meet Stage 1 criteria with local HTTP warning. No browser connected. No provider requests, keys, deployment, partner runs or live trace. Scripted engine turn verified actual read registration, dispatch and v1 evidence only.
+- Pending owner review and separate authorization for browser/provider verification. Do not claim conformance or advance to release yet.

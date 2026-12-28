@@ -4,7 +4,7 @@ import hooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 
 export default [
-  { ignores: ['dist/**', 'local-data/**'] },
+  { ignores: ['dist/**', 'local-data/**', 'public/runtime/**', 'scripts/scripted_model.mjs'] },
   js.configs.recommended,
   ...ts.configs.recommended,
   {

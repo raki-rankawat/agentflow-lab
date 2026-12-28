@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "runtime:demo": "node scripts/demo.mjs",
+    "runtime:test": "node --test scripts/runtime-check.mjs"
   },
   "dependencies": {
     "@xyflow/react": "^13.1.0",

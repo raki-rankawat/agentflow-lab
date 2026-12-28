@@ -1,0 +1,74 @@
+{
+  "brand": "AgentFlow Lab Assistant",
+  "networks": [
+    {
+      "name": "agentflow_lab",
+      "front_man": "trace_guide",
+      "hocon": "./agentflow_lab.network.json",
+      "description": "Explore the bundled synthetic museum trace and explain its recorded outcome.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Which call succeeded and why did the synthetic run fail?",
+        "How long did the demo run take?",
+        "Can you change my imported trace?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "agentflow_lab",
+    "front_man": "trace_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#4f46e5"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "agentflow_lab",
+        "front_man": "trace_guide",
+        "aliases": [
+          "agentflow_lab",
+          "trace_guide"
+        ],
+        "url": "agentflow_lab"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_demo_trace_summary"
+    ]
+  }
+}

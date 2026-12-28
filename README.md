@@ -1,6 +1,6 @@
 # AgentFlow Lab
 
-Phase 5 supports local v1 JSON import up to 10 MiB, root selection a run dashboard, communication graph, nested timeline paginated event inspection editable assertions and offline comparison. No provider, API key or backend is needed.
+Import, inspect, test and compare v1 recordings up to 10 MiB locally without a provider or backend. The optional Runtime assistant uses a visitor-configured provider and reads only the bundled synthetic summary. See [RUNTIME.md](RUNTIME.md) for permissions, scripted verification, licenses and remaining live checks.
 
 ## Run locally
 

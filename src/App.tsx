@@ -1,3 +1,4 @@
+import Runtime from './features/runtime/Runtime'
 import { useRef, useState } from 'react'
 import { readTrace, type Trace } from './domain/trace/parse'
 import { normalize, type Session } from './domain/trace/normalize'
@@ -31,9 +32,9 @@ export default function App() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  function load(trace?: Trace, file?: File) {
-    setLoaded(trace ? { session: normalize(trace), source: file ? 'Recorded import' : 'Synthetic demo',
-      name: file?.name ?? 'Museum visit', key: ++request.current } : undefined)
+  function load(trace?: Trace, file?: File, snapshot = false) {
+    setLoaded(trace ? { session: normalize(trace), source: snapshot ? 'Runtime snapshot' : file ? 'Recorded import' : 'Synthetic demo',
+      name: snapshot ? 'Assistant recording' : file?.name ?? 'Museum visit', key: ++request.current } : undefined)
     if (!trace) request.current++
     setBusy(false)
     setError('')
@@ -69,6 +70,7 @@ export default function App() {
           <a href="#overview" aria-current="page" className="flex items-center gap-2 border-b-2 border-indigo-400 px-2 py-3 text-sm font-medium text-indigo-300">
             <LayoutDashboard aria-hidden="true" size={17} /> Overview
           </a>
+          <a href="#assistant" className="ml-5 self-center text-sm text-indigo-200">Runtime assistant</a>
         </nav>
       </header>
       <main id="overview" className="frame py-9 sm:py-14">
@@ -103,9 +105,10 @@ export default function App() {
             </details>
           </div>
           <footer className="flex items-center justify-center gap-2 border-t border-white/10 bg-[#10141e] p-4 text-sm text-slate-400">
-            <LockKeyhole aria-hidden="true" size={15} /> Local workspace · No uploads
+            <LockKeyhole aria-hidden="true" size={15} /> Offline inspector · No uploads
           </footer>
         </section>}
+        <Runtime inspect={trace => load(trace, undefined, true)}/>
       </main>
     </>
   )
