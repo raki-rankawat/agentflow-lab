@@ -1,0 +1,22 @@
+# Phase 6 — official browser runtime and agentification
+
+## Why this is a release gate
+The Open Agentic Web Challenge stage-one requirement is a conforming working site. The original trace is evidence of prior inter-site interaction but does not make the Lab itself conforming. The Lab is the site's original developer utility and should expose a small agent-accessible, read-only capability.
+
+## Approach
+1. Inspect sibling Desktop/agentic-web locally, any AGENTS.md/SKILL.md, license, reference example, minimum viable specification, agentify-website guide, conformance tooling and browser runtime APIs at the actual checked-out commit. Record `git -C ../agentic-web rev-parse HEAD`. Read-only on upstream. Official repository evolves; contest rules refer to the submission-period starting spec, so verify required version and compatibility before claiming conformance.
+2. Choose a safe agentification path using the official supported file layout. Verify artifact and endpoint names from actual official examples/spec before creating them. Public network JSON, discovery/manifest as required, browser runtime assets, a user/agent interaction interface and correct action exposure. Preserve licenses and notices, don't patch official runtime unless justified and user-approved. Use references:
+   - https://github.com/cognizant-ai-labs/agentic-web
+   - https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md
+   - https://github.com/cognizant-ai-labs/agentic-web/tree/main/skills/agentify-website
+   - https://github.com/cognizant-ai-labs/agentic-web/tree/main/conformance
+3. Expose a minimal read-only website capability, e.g. get_demo_trace_summary or get_assertion_summary over a reviewed bundled synthetic demo, using supported runtime action/schema conventions. Implement a Lab assistant network that can answer "Which call succeeded and why did the recorded run fail?" by calling this actual capability. Never expose imported private trace to remote callers automatically; require explicit opt-in if supporting an approved local trace.
+4. Add a visible interaction UI with the official runtime, ability to configure visitor model/key if required by the chosen integration, and clear consent before external contacts or data transfers. Never add keys to JS bundles, logs, test fixtures or Git. Use official supported key handling; avoid custom secret storage. Prefer existing runtime controls.
+5. If documented capability exists, connect the official runtime trace callback/export to the same importer; else provide official export→import workflow and label it honestly. Only claim live ingestion after an observed working demonstration. Do not manufacture a runtime API, fake call result, or represent synthetic execution as live. Cross-site demo is strongly desirable; use explicit peer configuration and consent. The previously recorded Harbor → Guesthouse example remains useful even if live external peer execution is unavailable.
+6. Verify locally then under public HTTPS. Verify network/manifest/runtime files load without SPA fallback, correct URLs, CORS policy using supported mechanisms, public discovery and browser functionality. Run upstream conformance check using documented commands or record equivalent manual checks if unavailable. Save exact findings and limitations; no conformance claim without evidence.
+
+## Safety and provider boundary
+Phases 1–5 must not spend time on LLM provider troubleshooting. Phase 6 is the first provider decision point. Ask owner before paying, requesting keys, choosing a model or service, or making external runs. Use a lightweight supported model with tool calling and bounded demo query if approved. If model/provider is blocked, still deliver the offline features, demonstrate recorded data, document blocked live path and do not claim submission-ready status until working conformance is verified.
+
+## Acceptance
+Read-only Lab network works with official browser runtime using actual verified integration; a visitor can ask supported question and observe real tool invocation returning Lab data. Public files work and private trace is inaccessible to public agents. Document upstream revision, artifacts, tests, consent and provider behavior. Demonstrate and distinguish recorded/offline versus live. If any gate is not satisfied, mark it blocked in progress.md; request owner decision rather than hiding gaps.
